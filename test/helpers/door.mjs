@@ -132,7 +132,8 @@
 // ALSO EXPORTED
 //   send(url, { method, headers, body, ca, socket, timeoutMs })   one request to this machine ->
 //                   { status, headers, rawHeaders, body, text, json, error }; never rejects
-//   unusedPort()    a port of 127.0.0.1 on which nothing listens
+//   unusedPort()    a port of 127.0.0.1 and [::1] on which nothing listens, and which no server
+//                   of this file or of another can be handed: port 4
 //   audienceFor(gatewayId, senderId, body), asksForJson(accept), readBearer(value), readKey(value),
 //   readJson(text), storedText(payload), scanMentions(payload), WORDS, LIMITS, MODES
 //
@@ -2148,17 +2149,54 @@ export function send(url, options = {}) {
 }
 
 /**
- * A port of 127.0.0.1 on which nothing listens: a connection to it is
- * refused.
+ * The port that unusedPort() names. A port that was free a moment ago will
+ * not do: a test may connect to it seconds later (a scenario of
+ * contract.test.mjs builds its address before it waits for a free child),
+ * and in the meantime a server listening on port 0, of the same file (whose
+ * scenarios run side by side) or of another (node --test runs the files in
+ * processes of their own, at the same time), can be handed that very port:
+ * Linux answers port 0 with a free port picked at random. Port 0 is
+ * answered from the system's ephemeral range, which starts above 1023 on
+ * Linux, macOS and Windows, so no server is ever handed port 4. No service
+ * is assigned to it, and fetch() connects to it (port 1, like 7, 9 and
+ * others, is one that fetch() refuses as a bad port without trying a
+ * connection). unusedPort() makes sure once that nothing answers on it.
+ */
+const UNUSED_PORT = 4
+
+/** @type {Promise<number> | undefined} */
+let unusedPortChecked
+
+/**
+ * Try a connection to UNUSED_PORT of one loopback address, and fail if one
+ * is taken. On 127.0.0.1 the connection must be refused; on ::1, which
+ * tests reach in brackets and by a name under `localhost`, any failure will
+ * do, that of a machine without IPv6 too.
+ * @param {string} host
+ * @returns {Promise<void>}
+ */
+function nothingAnswersAt(host) {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect({ host, port: UNUSED_PORT })
+    socket.once('connect', () => {
+      socket.destroy()
+      reject(new Error(`unusedPort: something listens on ${host} port ${UNUSED_PORT}, where the tests need a refused connection`))
+    })
+    socket.once('error', (/** @type {NodeJS.ErrnoException} */ error) => {
+      if (error.code === 'ECONNREFUSED' || host === '::1') resolve()
+      else reject(error)
+    })
+  })
+}
+
+/**
+ * A port of 127.0.0.1 and of [::1] on which nothing listens: a connection
+ * to it is refused. It is always the same port (UNUSED_PORT says which, and
+ * why). The first call of a process tries a connection to it on both
+ * addresses, and rejects if one is taken.
  * @returns {Promise<number>}
  */
 export function unusedPort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer()
-    server.once('error', reject)
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = /** @type {net.AddressInfo} */ (server.address())
-      server.close(() => resolve(port))
-    })
-  })
+  unusedPortChecked ??= Promise.all([nothingAnswersAt('127.0.0.1'), nothingAnswersAt('::1')]).then(() => UNUSED_PORT)
+  return unusedPortChecked
 }
