@@ -7,9 +7,10 @@ name: Canary
 #
 # It needs (docs/releasing.md says how):
 # - the repository variable CANARY_ENABLED set to `true`;
-# - the environment `canary`, kept to `main`, with the variables
-#   CANARY_SENDER (a sender's address without its credential) and
-#   CANARY_CHANNEL, and the secret CANARY_WEBHOOK;
+# - the environment `canary`, kept to `main`, with the variable
+#   CANARY_CHANNEL and the secrets CANARY_SENDER (a sender's address
+#   without its credential: a secret only to keep the install's address
+#   out of the public log) and CANARY_WEBHOOK;
 # - a trust rule of that sender for this repository, limited to this file
 #   and to the environment `canary`.
 
@@ -43,7 +44,7 @@ jobs:
         # The action is this repository's root, as the checkout above put it on disk.
         uses: ./ # zizmor: ignore[self-repository]
         with:
-          sender: ${{ vars.CANARY_SENDER }}
+          sender: ${{ secrets.CANARY_SENDER }}
           channel: ${{ vars.CANARY_CHANNEL }}
           message: 'Canary: a keyless post of run ${{ github.run_id }}, attempt ${{ github.run_attempt }}.'
       - name: Show the result

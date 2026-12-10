@@ -103,8 +103,8 @@ and `CHANGELOG.md` says under it that the earlier tag is no release.
 - [ ] Pull requests: squash merging only; head branches deleted after a
       merge.
 - [ ] Immutable releases on.
-- [ ] No secret at repository level. The one secret of the repository is
-      the canary's, in its environment. No variable at repository level but
+- [ ] No secret at repository level. The repository's only secrets are the
+      canary's two, in its environment. No variable at repository level but
       the canary's switch, `CANARY_ENABLED`, which is set last, once the
       rest of the canary is in place (see "The canary").
 
@@ -222,7 +222,7 @@ pushed, and `canary` before its workflow is started.
 - [ ] **`release`:** two or more named reviewers; "Prevent self-review" on;
       deployment tags limited to `v*`.
 - [ ] **`canary`:** deployment branches limited to `main`. It holds the
-      secret `CANARY_WEBHOOK` and the variables `CANARY_SENDER` and
+      secrets `CANARY_WEBHOOK` and `CANARY_SENDER` and the variable
       `CANARY_CHANNEL`.
 - [ ] No other environment but `copilot`, which GitHub makes itself, with
       no rule, at a Copilot review of a pull request when it is missing. It
@@ -248,8 +248,11 @@ To switch it on:
    `canary`, and no event, so that the rule holds for the daily run and for
    one started by hand.
 3. In the `canary` environment, store the webhook's address as the secret
-   `CANARY_WEBHOOK`, and the sender's address without its credential and the
-   channel as the variables `CANARY_SENDER` and `CANARY_CHANNEL`.
+   `CANARY_WEBHOOK`, the sender's address without its credential as the
+   secret `CANARY_SENDER`, and the channel as the variable
+   `CANARY_CHANNEL`. The sender's address grants nothing. It is a secret
+   only because the log of a public repository shows a step's inputs, and
+   masks a secret's value there: so the install's address stays out of it.
 4. Set the repository variable `CANARY_ENABLED` to `true`. It is a variable
    of the repository and not of `canary`: a job's `if:` is decided before
    the job enters its environment, and does not see that environment's
