@@ -26,6 +26,7 @@ import path from 'node:path'
 import { after, before, describe, test } from 'node:test'
 
 import { ACTION_ROOT, assertNoSecret, parseOutputs, runAction } from './helpers/action.mjs'
+import { unusedPort } from './helpers/door.mjs'
 import { decodeToken, startIssuer } from './helpers/issuer.mjs'
 import { judge } from './selftest/check.mjs'
 import { WINDOW, formsOf, scanText } from './selftest/scan.mjs'
@@ -789,13 +790,8 @@ describe('the keys GitHub publishes, as the doors ask for them', () => {
   })
 
   test('an address where nothing listens fails the doors after the third try', async () => {
-    const gone = http.createServer()
-    await new Promise((resolve) => gone.listen(0, '127.0.0.1', () => resolve(undefined)))
-    const at = gone.address()
-    assert.ok(at !== null && typeof at !== 'string')
-    await new Promise((resolve) => gone.close(() => resolve(undefined)))
     const { waits, sleep } = clock()
-    await assert.rejects(fetchKeys(`http://127.0.0.1:${at.port}/keys`, { sleep }), { name: 'Error', message: failed('no answer came') })
+    await assert.rejects(fetchKeys(`http://127.0.0.1:${await unusedPort()}/keys`, { sleep }), { name: 'Error', message: failed('no answer came') })
     assert.deepEqual(waits, [2000, 2000])
   })
 
