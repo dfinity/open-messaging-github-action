@@ -1,6 +1,6 @@
 {
   "name": "open-messaging-github-action",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Post notifications from GitHub Actions workflows into Open Messaging channels.",
   "type": "module",

@@ -10,14 +10,15 @@ the list still holds if the repository moves.
 
 1. **Prepare it in a pull request.** Set `version` in `package.json`, and in
    `CHANGELOG.md` turn `## [Unreleased]` into `## [X.Y.Z] - YYYY-MM-DD` with
-   a new empty `## [Unreleased]` above it. For the first release, take out
-   the README's paragraph that says no release exists. Merge by squash.
+   a new empty `## [Unreleased]` above it. Merge by squash.
 2. **Wait for `main` to be green** on the merge commit: the runs of `ci.yml`
    and `selftest.yml` that the merge started. Then start the canary by hand
    from `main` and wait until both of its jobs have succeeded. Its last
    daily run is of an earlier commit, and a skipped job shows nothing.
 3. **One maintainer tags the commit,** with a signed, annotated tag, and
-   pushes it:
+   pushes it. GitHub verifies the signature only with a key that the
+   tagger has added to their GitHub account as a signing key, for an
+   email address verified there:
 
    ```sh
    git fetch origin main
@@ -29,7 +30,10 @@ the list still holds if the repository moves.
    annotated tag whose signature GitHub verifies; that its commit is on
    `main`, is signed, and has green runs of `ci.yml` and `selftest.yml` from
    its push to `main`; and that `package.json` and `CHANGELOG.md` state the
-   version. A tag that fails a check is not published.
+   version. A tag that fails a check is not published. If `check` failed
+   for an error of GitHub, or because a run of the commit's push to `main`
+   had not finished and is green now, the maintainer who pushed the tag
+   re-runs the failed jobs of that release run; nobody else re-runs it.
 5. **A second maintainer approves** the job `release`, which waits in the
    `release` environment once `check` has passed. Whoever pushed the tag
    cannot approve it. Before approving, the second maintainer looks at the
@@ -87,9 +91,9 @@ bring onto `main` a change that nobody else read. A commit that reaches
 `main` has a pull request, its required checks and a code owner's approval;
 a commit elsewhere need not have them. That is why the README tells a
 consumer to check that a tagged commit is on `main` before taking its SHA,
-and why a tag that failed a check, or that nobody approved, is never used:
-the next patch release takes its place, and `CHANGELOG.md` says under it
-that the earlier tag is no release.
+and why a tag that a check refused for the tag or its commit, or that
+nobody approved, is never used: the next patch release takes its place,
+and `CHANGELOG.md` says under it that the earlier tag is no release.
 
 ## The settings
 
@@ -255,29 +259,33 @@ To switch it on:
 The canary never presents a wrong secret to a real install.
 
 The first release was to be cut only after the canary's keyless post had
-passed with a token that GitHub issued. It passed on 9 December 2026, in
-the first repository: see "What the bring-up showed".
+passed with a token that GitHub issued. It passed on 9 December 2026 in
+the first repository, and on 10 December 2026 in this one, with this
+repository's id in the sender's trust rule: see "What the bring-up
+showed".
 
 ## What the bring-up showed
 
 This repository was created on 10 December 2026, with the hash algorithm
 SHA-1. It takes the place of a first repository of the same name, made on
-8 December 2026 with SHA-256, renamed
-`dfinity/open-messaging-github-action-sha256` and kept for its history.
-There a commit's id has 64 hexadecimal characters, and the tools that
-consumers use to pin and update actions expect 40: Dependabot takes a
-reference for a commit only when it has at most 40 hexadecimal
-characters, so it proposes no update to a pin of 64; zizmor 1.33.1
-reports such a pin as unpinned; pinact and ratchet fail on it. The first
-repository had no tag and no release, so it had no released commit for
-anyone to pin.
+8 December 2026 with SHA-256, then renamed
+`dfinity/open-messaging-github-action-sha256` and archived, kept for its
+history; its description names this repository. There a commit's id has
+64 hexadecimal characters, and the tools that consumers use to pin and
+update actions expect 40: Dependabot takes a reference for a commit only
+when it has at most 40 hexadecimal characters, so it proposes no update
+to a pin of 64; zizmor 1.33.1 reports such a pin as unpinned; pinact and
+ratchet fail on it. The first repository had no tag and no release, so
+it had no released commit for anyone to pin.
 
 Git cannot push between repositories that use different hash algorithms,
 so the history starts again here. The first pull request carries the
 tree of the first repository's commit
 `f3f69d8b6dbe44579db95bc500cfd866f89744a44b11df83fd96eb62ea98fb90`, its
-last before the remake, unchanged, and this record. That repository's pull
-requests 1 to 5 hold the reviews of the code.
+last before the remake, with two files changed: this note, which records
+the remake, and the README, which no longer says that a full SHA has 64
+hexadecimal characters. Every other file is byte for byte the same. That
+repository's pull requests 1 to 5 hold the reviews of the code.
 
 ### This repository
 
@@ -289,16 +297,21 @@ requests 1 to 5 hold the reviews of the code.
       review, and its ruleset with a pull-request rule and the required
       workflow. This repository's four rulesets (see "Rulesets") were set
       before the second commit.
-- [ ] The first pull request, a person's, gets the organisation's
-      required workflow through with the Actions settings above in force.
-- [ ] Dependabot's version updates run and open a pull request, and the
-      required workflow's checks for a bot pass for it.
-- [ ] CodeQL's default setup runs both of its analyses.
+- [x] The first pull request, a person's, got the organisation's required
+      workflow through, with SHA pinning required and the list of allowed
+      actions in force.
+- [x] Dependabot's version updates ran right after the first merge and
+      opened a pull request, and the required workflow's checks for a bot
+      passed for it, with the same settings in force.
+- [x] CodeQL's default setup, turned on right after the first merge, ran
+      both of its analyses on the merge commit, and again on the push of
+      the second merge.
 - [ ] No self-hosted runner group of the organisation admits this
       repository (see "Actions"): to be read by an organisation owner.
-- [ ] The canary posts both ways once it is switched on here: its trust
-      rule names this repository's id, which is not the first
-      repository's.
+- [x] The canary, switched on here on 10 December 2026 with this
+      repository's id in its trust rule, posted both ways at the first
+      attempt in its first run (id 48550215980), started by hand from
+      `main`, and each answer carried the id of its message.
 - [ ] Whether a job of a run that Dependabot started is given an identity
       token. `selftest.yml` leaves such a run out of its job `keyless`
       until this is known; a person's push to Dependabot's pull request

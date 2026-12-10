@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
 ### Added
 
 - Posting a `message` or a Slack-format `payload` to a channel webhook
@@ -19,5 +21,9 @@ follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Mention tokens escaped unless `allow-mentions` admits them.
 - Repeats inside one time budget (`retries`, `timeout`), with an
   `Idempotency-Key` that keeps a repeat from posting twice.
+- A failed post or a refused input fails the step; with
+  `fail-on-error: false` it is a warning.
+- The runner's proxy variables, `https_proxy` and `no_proxy`, are
+  honoured.
 - The outputs `ok`, `status`, `attempts` and `result`, a closed code.
 - A warning when the action is referenced by a branch or a moving tag.
