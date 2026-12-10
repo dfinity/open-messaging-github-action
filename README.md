@@ -614,10 +614,8 @@ The design, the threat model and the table of answers are in
 ## Pinning and checking a release
 
 Pin the action by the full SHA of a released commit, with the version as a
-comment, and let Dependabot propose updates. This repository uses SHA-256,
-so a full SHA here has 64 hexadecimal characters, not 40. The action warns
-when it is referenced by a branch or a moving tag. There is no floating
-`v1` tag.
+comment, and let Dependabot propose updates. The action warns when it is
+referenced by a branch or a moving tag. There is no floating `v1` tag.
 
 A repository that keeps a workflow lockfile (`.github/workflows/actions.lock`)
 can reference the release tag instead: the lockfile records the commit, and

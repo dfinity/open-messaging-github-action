@@ -255,26 +255,80 @@ To switch it on:
 The canary never presents a wrong secret to a real install.
 
 The first release was to be cut only after the canary's keyless post had
-passed with a token that GitHub issued. It passed on 9 December 2026: see
-"What the bring-up showed".
+passed with a token that GitHub issued. It passed on 9 December 2026, in
+the first repository: see "What the bring-up showed".
 
 ## What the bring-up showed
 
-The repository was created on 8 December 2026.
+This repository was created on 10 December 2026, with the hash algorithm
+SHA-1. It takes the place of a first repository of the same name, made on
+8 December 2026 with SHA-256, renamed
+`dfinity/open-messaging-github-action-sha256` and kept for its history.
+There a commit's id has 64 hexadecimal characters, and the tools that
+consumers use to pin and update actions expect 40: Dependabot takes a
+reference for a commit only when it has at most 40 hexadecimal
+characters, so it proposes no update to a pin of 64; zizmor 1.33.1
+reports such a pin as unpinned; pinact and ratchet fail on it. The first
+repository had no tag and no release, so it had no released commit for
+anyone to pin.
 
-- [x] Which route the first commit took: route 1, GitHub's creation form,
-      with the hash algorithm SHA-256, which a repository cannot change
-      later: a commit's id has 64 hexadecimal characters. The first commit
-      holds `LICENSE` alone, byte for byte this repository's, signed by
-      GitHub and verified.
+Git cannot push between repositories that use different hash algorithms,
+so the history starts again here. The first pull request carries the
+tree of the first repository's commit
+`f3f69d8b6dbe44579db95bc500cfd866f89744a44b11df83fd96eb62ea98fb90`, its
+last before the remake, unchanged, and this record. That repository's pull
+requests 1 to 5 hold the reviews of the code.
+
+### This repository
+
+- [x] The first commit holds `LICENSE` alone, byte for byte the first
+      repository's, signed with a maintainer's SSH key. GitHub's own first
+      commit at the creation was refused by the organisation's ruleset, for
+      its required workflow; a maintainer made this one by another route.
+- [x] The organisation's rulesets on `main`: its automatic Copilot code
+      review, and its ruleset with a pull-request rule and the required
+      workflow. This repository's four rulesets (see "Rulesets") were set
+      before the second commit.
+- [ ] The first pull request, a person's, gets the organisation's
+      required workflow through with the Actions settings above in force.
+- [ ] Dependabot's version updates run and open a pull request, and the
+      required workflow's checks for a bot pass for it.
+- [ ] CodeQL's default setup runs both of its analyses.
+- [ ] No self-hosted runner group of the organisation admits this
+      repository (see "Actions"): to be read by an organisation owner.
+- [ ] The canary posts both ways once it is switched on here: its trust
+      rule names this repository's id, which is not the first
+      repository's.
+- [ ] Whether a job of a run that Dependabot started is given an identity
+      token. `selftest.yml` leaves such a run out of its job `keyless`
+      until this is known; a person's push to Dependabot's pull request
+      starts a run of that person's, which runs `keyless`.
+- [ ] What the rulesets on `main` ask of a pull request through
+      `require_extra_approval_for_unattributed_changes`, and whether an
+      approval by Copilot counts toward the required one.
+- [ ] Whether `uses: $/` (GitHub's reference to the running repository at
+      the running commit) takes an action that is the repository's root.
+      If it does, the canary and the self-test use it in place of
+      `uses: ./` and drop their checkouts, and `actionlint` is raised to a
+      version that knows the form. Until then both use `./`, with zizmor's
+      `self-repository` finding ignored on those lines.
+
+### In the first repository
+
+What was shown there holds here too, unless it depends on the hash
+algorithm or on the repository's ids. The run ids below are the first
+repository's.
+
+- [x] The first commit took route 1, GitHub's creation form. It holds
+      `LICENSE` alone, signed by GitHub and verified.
 - [x] The organisation's rulesets on the repository: at first only its
       automatic Copilot code review; later the same day, before the first
       pull request, also its ruleset with a pull-request rule and the
       required workflow.
 - [x] A direct push to `main` is refused: a signed commit pushed straight
       to `main` was refused by both rulesets, the organisation's for its
-      pull-request rule and its required workflow, and this repository's
-      for its pull-request rule and its required checks.
+      pull-request rule and its required workflow, and the repository's
+      own for its pull-request rule and its required checks.
 - [x] Two test pull requests, a person's and Dependabot's, got the
       organisation's required workflow through with the Actions settings
       above, and no setting had to stay off. The person's was the first
@@ -284,34 +338,26 @@ The repository was created on 8 December 2026.
       settings in force. A third, from a fork, was not opened: a maintainer
       decided to skip it. So it was not seen whether a fork's pull request,
       opened by an account outside the organisation, waits for approval
-      before any workflow of this repository runs. Nor was it seen whether
+      before any workflow of the repository runs. Nor was it seen whether
       the required workflow, which must close such a pull request, passes
       for it with the same settings in force.
 - [x] With SHA-256, on the first pull request: `actions/checkout`, the
       tests on three systems, the six legs of `selftest` and its job
       `keyless` passed, and GitHub verified a commit signed with an SSH
       key.
-- [x] With SHA-256, after the first merge: a workflow on a branch of this
+- [x] With SHA-256, after the first merge: a workflow on a branch of that
       repository ran the action pinned to the full 64-character SHA of a
       commit of `main` while SHA pinning was required, and the action's own
       pinning check took that SHA for a pin; Dependabot's version updates
       ran and opened a pull request; CodeQL's default setup ran both of its
       analyses.
-- [ ] With SHA-256, still to see: at the first release `gh release verify`
-      and the checks under "Pinning and checking a release" in the README
-      work, and Dependabot proposes the release to a consumer that pins the
-      action. If one of these fails, the repository is made again with
-      SHA-1, which costs little until a consumer pins it.
+- [x] With SHA-256, before the first release: the tools that consumers
+      use to pin and update actions do not take a pin of 64 characters
+      (see the start of this section), so the repository was made again
+      with SHA-1 before anyone pinned it.
 - [x] `selftest` green for a person's pull request and for a push to `main`,
       its job `keyless` included, and its job `logs` read the logs of the
       six legs of `post` and of `keyless`.
-- [ ] Whether a job of a run that Dependabot started is given an identity
-      token. `selftest.yml` leaves such a run out of its job `keyless` until
-      this is known; a person's push to Dependabot's pull request starts a
-      run of that person's, which runs `keyless`.
-- [ ] What the rulesets on `main` ask of a pull request through
-      `require_extra_approval_for_unattributed_changes`, and whether an
-      approval by Copilot counts toward the required one.
 - [x] The probe (`probe.yml`, which called `probe-claims.yml`), run from
       `main`: a token's issuer is
       `https://token.actions.githubusercontent.com`; `workflow_ref` names
@@ -332,7 +378,7 @@ The repository was created on 8 December 2026.
 - [x] An environment named `copilot`, with no rule and with administrators
       allowed to bypass, was made by GitHub itself, with no actor in the
       organisation's audit log, two seconds after Copilot's first review of
-      a pull request here began. It held no secret, no variable and no
+      a pull request there began. It held no secret, no variable and no
       deployment, and it was deleted on 8 December. GitHub made it again,
       the same way, at the first review after the deletion, one second
       after that review began. So it is left as GitHub makes it, as the
@@ -346,12 +392,6 @@ The repository was created on 8 December 2026.
       keyless one, the identity token that GitHub issued passed the
       action's own checks and the install's, and the run matched the
       sender's one trust rule.
-- [ ] Whether `uses: $/` (GitHub's reference to the running repository at
-      the running commit) takes an action that is the repository's root. If
-      it does, the canary and the self-test use it in place of `uses: ./`
-      and drop their checkouts, and `actionlint` is raised to a version that
-      knows the form. Until then both use `./`, with zizmor's
-      `self-repository` finding ignored on those lines.
 
 ## Moving the repository
 
