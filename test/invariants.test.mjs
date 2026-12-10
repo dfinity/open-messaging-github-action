@@ -2766,16 +2766,24 @@ describe('the workflow files', () => {
     })
   }
 
-  test('one value of the workflow files reads a secret: the webhook address of the canary, in a job of the canary environment', () => {
+  test('two values of the workflow files read a secret, each in a job of the canary environment: the canary\'s sender address and its webhook address', () => {
     // The blanks inside the braces of an expression are free.
     const read = workflowFiles().flatMap((workflow) =>
       secretsRead(workflow).map((found) => `${workflow.name} ${found.what.replace(/\$\{\{\s*/g, '${{ ').replace(/\s*\}\}/g, ' }}')}`),
     )
-    // The job that reads it is known by what it reads: its id is free.
-    const id = /^\.github\/workflows\/canary\.yml jobs\.([^.]+)\./.exec(read[0] ?? '')?.[1] ?? ''
-    assert.deepEqual(read, [`.github/workflows/canary.yml jobs.${id}.steps.with.webhook: \${{ secrets.CANARY_WEBHOOK }}`])
-    const job = under(workflowNamed('canary.yml').top, 'jobs', id)
-    assert.equal(job === undefined ? undefined : environmentOf(job)?.text, 'canary')
+    // The jobs that read them are known by what they read: their ids are free.
+    const jobOf = (/** @type {string} */ secret) =>
+      /^\.github\/workflows\/canary\.yml jobs\.([^.]+)\./.exec(read.find((line) => line.endsWith(`secrets.${secret} }}`)) ?? '')?.[1] ?? ''
+    const sender = jobOf('CANARY_SENDER')
+    const webhook = jobOf('CANARY_WEBHOOK')
+    assert.deepEqual(read, [
+      `.github/workflows/canary.yml jobs.${sender}.steps.with.sender: \${{ secrets.CANARY_SENDER }}`,
+      `.github/workflows/canary.yml jobs.${webhook}.steps.with.webhook: \${{ secrets.CANARY_WEBHOOK }}`,
+    ])
+    for (const id of [sender, webhook]) {
+      const job = under(workflowNamed('canary.yml').top, 'jobs', id)
+      assert.equal(job === undefined ? undefined : environmentOf(job)?.text, 'canary', `the job ${id} reads a secret outside the canary environment`)
+    }
   })
 
   test('id-token: write is granted to no job but those listed in TOKEN_JOBS, each by its workflow file and its id', () => {
