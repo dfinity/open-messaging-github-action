@@ -289,16 +289,19 @@ requests 1 to 5 hold the reviews of the code.
       review, and its ruleset with a pull-request rule and the required
       workflow. This repository's four rulesets (see "Rulesets") were set
       before the second commit.
-- [ ] The first pull request, a person's, gets the organisation's
-      required workflow through with the Actions settings above in force.
-- [ ] Dependabot's version updates run and open a pull request, and the
-      required workflow's checks for a bot pass for it.
-- [ ] CodeQL's default setup runs both of its analyses.
+- [x] The first pull request, a person's, got the organisation's required
+      workflow through, with SHA pinning required and the list of allowed
+      actions in force.
+- [x] Dependabot's version updates ran right after the first merge and
+      opened a pull request, and the required workflow's checks for a bot
+      passed for it, with the same settings in force.
+- [x] CodeQL's default setup ran both of its analyses on the first merge.
 - [ ] No self-hosted runner group of the organisation admits this
       repository (see "Actions"): to be read by an organisation owner.
-- [ ] The canary posts both ways once it is switched on here: its trust
-      rule names this repository's id, which is not the first
-      repository's.
+- [x] The canary, switched on here on 10 December 2026 with this
+      repository's id in its trust rule, posted both ways at the first
+      attempt in its first run (id 48550215980), started by hand from
+      `main`, and each answer carried the id of its message.
 - [ ] Whether a job of a run that Dependabot started is given an identity
       token. `selftest.yml` leaves such a run out of its job `keyless`
       until this is known; a person's push to Dependabot's pull request
